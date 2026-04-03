@@ -1,0 +1,419 @@
+{
+  "name": "baky-ai-local",
+  "displayName": "Baky AI Local",
+  "description": "Local Baky AI chat powered by Ollama.",
+  "version": "0.0.1",
+  "publisher": "baky",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "main": "./extension.js",
+  "icon": "media/icon.png",
+  "categories": [
+    "AI"
+  ],
+  "enabledApiProposals": [
+    "chatProvider",
+    "defaultChatParticipant",
+    "chatParticipantAdditions"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": [
+    "onLanguageModelChatProvider:baky-local",
+    "onChatParticipant:baky.baky-ai-local",
+    "onCommand:bakyAI.setupAI",
+    "onCommand:bakyAI.manageModels",
+    "onCommand:bakyAI.changeModelsPath",
+    "onCommand:bakyAI.installModel",
+    "onCommand:bakyAI.switchModel",
+    "onCommand:bakyAI.showInstalledModels"
+  ],
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "baky-local",
+        "displayName": "Baky AI Local",
+        "managementCommand": "bakyAI.manageModels"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "baky_list_workspace",
+        "displayName": "List Workspace",
+        "modelDescription": "List files and folders inside the current workspace. Use this before large scaffolds or when the workspace structure is unclear.",
+        "userDescription": "List files and folders in the workspace",
+        "icon": "$(folder-opened)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Optional workspace-relative path or absolute path inside the workspace. Defaults to the workspace root."
+            },
+            "recursive": {
+              "type": "boolean",
+              "description": "Whether to recurse into subdirectories."
+            },
+            "maxDepth": {
+              "type": "integer",
+              "description": "Maximum recursion depth. Keep this small."
+            },
+            "includeHidden": {
+              "type": "boolean",
+              "description": "Whether to include dotfiles and hidden directories."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_read_file",
+        "displayName": "Read File",
+        "modelDescription": "Read a UTF-8 text file from the workspace. Use this before replacing an existing file or when you need exact file contents.",
+        "userDescription": "Read a text file from the workspace",
+        "icon": "$(file-code)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative path or absolute path inside the workspace."
+            },
+            "startLine": {
+              "type": "integer",
+              "description": "Optional 1-based starting line."
+            },
+            "endLine": {
+              "type": "integer",
+              "description": "Optional 1-based ending line."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_write_file",
+        "displayName": "Write File",
+        "modelDescription": "Create or replace a UTF-8 text file inside the workspace. Automatically creates parent folders. Set overwrite=true only when intentionally replacing an existing file.",
+        "userDescription": "Create or replace a text file in the workspace",
+        "icon": "$(save)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "path",
+            "content"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative path or absolute path inside the workspace."
+            },
+            "content": {
+              "type": "string",
+              "description": "The complete UTF-8 file contents to write."
+            },
+            "overwrite": {
+              "type": "boolean",
+              "description": "Set true to replace an existing file."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_create_directory",
+        "displayName": "Create Directory",
+        "modelDescription": "Create a directory inside the workspace. Use this before writing multiple files into a new folder tree.",
+        "userDescription": "Create a directory in the workspace",
+        "icon": "$(new-folder)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative path or absolute path inside the workspace."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_search_workspace",
+        "displayName": "Search Workspace",
+        "modelDescription": "Search the workspace by file name and text content. Use this to find relevant code, symbols, config keys, or folders before reading or editing files.",
+        "userDescription": "Search files and code in the workspace",
+        "icon": "$(search)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Text to search for in file names and file contents."
+            },
+            "path": {
+              "type": "string",
+              "description": "Optional workspace-relative folder path to limit the search."
+            },
+            "filePattern": {
+              "type": "string",
+              "description": "Optional glob for included files, for example **/*.ts"
+            },
+            "excludePattern": {
+              "type": "string",
+              "description": "Optional glob for excluded files."
+            },
+            "maxResults": {
+              "type": "integer",
+              "description": "Maximum number of matches to return."
+            },
+            "includeContent": {
+              "type": "boolean",
+              "description": "Whether to search inside file contents as well as names."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_read_directory",
+        "displayName": "Read Directory",
+        "modelDescription": "Read multiple text or code files from a workspace folder in one step. Use this when the user asks you to inspect a whole source folder, not just one file.",
+        "userDescription": "Read multiple code files from a folder",
+        "icon": "$(files)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "path"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative folder path or absolute folder path inside the workspace."
+            },
+            "recursive": {
+              "type": "boolean",
+              "description": "Whether to read subfolders too."
+            },
+            "maxFiles": {
+              "type": "integer",
+              "description": "Maximum number of files to read."
+            },
+            "maxLinesPerFile": {
+              "type": "integer",
+              "description": "Maximum number of lines to include from each file."
+            },
+            "includeHidden": {
+              "type": "boolean",
+              "description": "Whether to include hidden files and folders."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_repo_overview",
+        "displayName": "Repo Overview",
+        "modelDescription": "Inspect the current repository root, detect the stack, list important root files and directories, and summarize how the repo is structured.",
+        "userDescription": "Summarize the repository structure and root files",
+        "icon": "$(repo)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Optional workspace-relative path inside the repository or workspace."
+            },
+            "maxEntries": {
+              "type": "integer",
+              "description": "Maximum number of root entries to include in the summary."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_read_diagnostics",
+        "displayName": "Read Diagnostics",
+        "modelDescription": "Read IDE Problems and diagnostics for the workspace, a folder, or a file. Use this when fixing build errors, editor problems, or failing files.",
+        "userDescription": "Read IDE problems and diagnostics",
+        "icon": "$(warning)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Optional workspace-relative path to a file or folder."
+            },
+            "scope": {
+              "type": "string",
+              "description": "Use \"active\" to limit diagnostics to the active editor. Otherwise the whole workspace is used."
+            },
+            "severity": {
+              "type": "string",
+              "description": "Optional severity filter: error, warning, info, or hint."
+            },
+            "maxProblems": {
+              "type": "integer",
+              "description": "Maximum number of diagnostics to return."
+            }
+          }
+        }
+      },
+      {
+        "name": "baky_run_workspace_app",
+        "displayName": "Run Workspace App",
+        "modelDescription": "Run or launch the current workspace application. Detects the repository root, picks an appropriate package.json run script, installs dependencies if needed, starts the app, and returns the actual result instead of generic shell instructions.",
+        "userDescription": "Run the current workspace app",
+        "icon": "$(play)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Optional workspace-relative path inside the repository or workspace."
+            },
+            "script": {
+              "type": "string",
+              "description": "Optional explicit package.json script name to run."
+            },
+            "restart": {
+              "type": "boolean",
+              "description": "Restart the app even if Baky already started it earlier in this workspace."
+            },
+            "openBrowser": {
+              "type": "boolean",
+              "description": "Open the detected localhost URL after the app starts when possible."
+            }
+          }
+        }
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "baky.baky-ai-local",
+        "name": "baky",
+        "fullName": "Baky AI",
+        "description": "Local Baky AI chat powered by Ollama.",
+        "isDefault": true,
+        "commands": [
+          {
+            "name": "model",
+            "description": "Show the active local model"
+          },
+          {
+            "name": "models",
+            "description": "Show installed local models"
+          },
+          {
+            "name": "switch-model",
+            "description": "Switch the active local model"
+          },
+          {
+            "name": "install-model",
+            "description": "Install a new local Ollama model"
+          }
+        ],
+        "modes": [
+          "ask",
+          "agent"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "bakyAI.setupAI",
+        "title": "Setup AI",
+        "category": "Baky AI"
+      },
+      {
+        "command": "bakyAI.manageModels",
+        "title": "Manage Local Models",
+        "category": "Baky AI"
+      },
+      {
+        "command": "bakyAI.changeModelsPath",
+        "title": "Change Model Folder",
+        "category": "Baky AI"
+      },
+      {
+        "command": "bakyAI.installModel",
+        "title": "Install Local Model",
+        "category": "Baky AI"
+      },
+      {
+        "command": "bakyAI.switchModel",
+        "title": "Switch Local Model",
+        "category": "Baky AI"
+      },
+      {
+        "command": "bakyAI.showInstalledModels",
+        "title": "Show Installed Models",
+        "category": "Baky AI"
+      }
+    ],
+    "configuration": {
+      "title": "Baky AI Local",
+      "properties": {
+        "bakyAI.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Enable Baky AI Local in chat."
+        },
+        "bakyAI.host": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "scope": "application",
+          "description": "Base URL for the local Ollama server."
+        },
+        "bakyAI.keepAlive": {
+          "type": "string",
+          "default": "5m",
+          "scope": "application",
+          "description": "How long Ollama should keep the selected model loaded."
+        },
+        "bakyAI.modelsPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Folder on this PC where Baky AI should store Ollama models. Leave empty to use the current Ollama path."
+        },
+        "bakyAI.preferredModel": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Preferred local Ollama model name for Baky AI. Leave empty to use the fallback priority list."
+        },
+        "bakyAI.modelPriority": {
+          "type": "array",
+          "scope": "application",
+          "description": "Fallback model priority order Baky AI should try when no preferred model is selected.",
+          "default": [
+            "qwen2.5-coder:7b",
+            "qwen2.5:1.5b"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "bakyAI.nextEditSuggestions.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Reserved for future local inline suggestions."
+        }
+      }
+    }
+  }
+}

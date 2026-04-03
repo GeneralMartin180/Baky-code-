@@ -1,0 +1,6 @@
+Template: @@NAME@@/add-microsoft-repo
+Type: boolean
+Default: true
+Description: Add apt repository for Baky Code?
+ The installer would like to add the Baky Code repository and signing
+ key to update Baky Code through apt.
